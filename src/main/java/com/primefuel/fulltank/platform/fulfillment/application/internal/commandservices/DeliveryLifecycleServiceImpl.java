@@ -130,6 +130,11 @@ public class DeliveryLifecycleServiceImpl {
             return Result.failure(ApplicationError.businessRuleViolation("delivery.complete",
                     "The requested volume of the order could not be resolved; the physical close needs it as evidence"));
         }
+        try {
+            Delivery.normalizeReceiverName(command.receiverName());
+        } catch (IllegalArgumentException exception) {
+            return Result.failure(ApplicationError.validationError("receiverName", exception.getMessage()));
+        }
         var occurredAt = Instant.now();
         // A close issued from ARRIVED records the discharge too: S14 defines no separate discharge command.
         var discharge = delivery.currentPhysicalState() == DeliveryPhysicalState.ARRIVED;
@@ -148,7 +153,7 @@ public class DeliveryLifecycleServiceImpl {
         }
 
         try {
-            delivery.completePhysical(command.deliveredVolume(), requestedVolume.get());
+            delivery.completePhysical(command.deliveredVolume(), requestedVolume.get(), command.receiverName());
         } catch (IllegalStateException exception) {
             return Result.failure(ApplicationError.conflict("Delivery", exception.getMessage()));
         }

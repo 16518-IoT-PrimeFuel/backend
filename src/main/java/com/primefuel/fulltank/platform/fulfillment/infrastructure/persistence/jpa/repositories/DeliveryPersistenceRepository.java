@@ -11,4 +11,5 @@ public interface DeliveryPersistenceRepository extends JpaRepository<DeliveryPer
     Optional<DeliveryPersistenceEntity> findByActiveOrderId(Long orderId);
     Optional<DeliveryPersistenceEntity> findByAssignmentCommandId(String assignmentCommandId);
     java.util.List<DeliveryPersistenceEntity> findByProviderId(Long providerId);
+    java.util.List<DeliveryPersistenceEntity> findByDriverId(Long driverId);
 }

@@ -24,6 +24,8 @@ import java.time.Instant;
 @NoArgsConstructor
 public class Delivery extends AbstractDomainAggregateRoot<Delivery> {
 
+    public static final int MAX_RECEIVER_NAME_LENGTH = 120;
+
     private Long id;
     private Long orderId;
     private Long providerId;
@@ -41,6 +43,8 @@ public class Delivery extends AbstractDomainAggregateRoot<Delivery> {
     private Instant deliveringAt;
     private Double requestedVolume;
     private Double deliveredVolume;
+    /** Who received the fuel on site (U11 evidence extension); optional, at most {@value #MAX_RECEIVER_NAME_LENGTH}. */
+    private String receiverName;
     private int version;
 
     /**
@@ -106,14 +110,30 @@ public class Delivery extends AbstractDomainAggregateRoot<Delivery> {
      * Closes the delivery with the delivered volume as evidence (U11). A partial delivery is legal:
      * {@code deliveredVolume ≤ requestedVolume} is accepted, both values are kept, and equality is never
      * required. A missing/non-positive delivered volume, a missing requested volume, or one exceeding the
-     * requested volume, is rejected.
+     * requested volume, is rejected. The receiver name is optional here (the operator flow requires it
+     * before calling), trimmed, and a blank one is stored as {@code null}.
      */
-    public void completePhysical(Double deliveredVolume, Double requestedVolume) {
+    public void completePhysical(Double deliveredVolume, Double requestedVolume, String receiverName) {
         validateEvidence(deliveredVolume, requestedVolume);
+        var receiver = normalizeReceiverName(receiverName);
         transitionTo(DeliveryPhysicalState.COMPLETED);
         this.requestedVolume = requestedVolume;
         this.deliveredVolume = deliveredVolume;
+        this.receiverName = receiver;
         this.deliveredAt = Instant.now();
+    }
+
+    /** Trims the receiver name, maps blank to {@code null} and rejects one over the column limit. */
+    public static String normalizeReceiverName(String receiverName) {
+        if (receiverName == null || receiverName.isBlank()) {
+            return null;
+        }
+        var trimmed = receiverName.strip();
+        if (trimmed.length() > MAX_RECEIVER_NAME_LENGTH) {
+            throw new IllegalArgumentException(
+                    "The receiver name cannot exceed " + MAX_RECEIVER_NAME_LENGTH + " characters");
+        }
+        return trimmed;
     }
 
     /**

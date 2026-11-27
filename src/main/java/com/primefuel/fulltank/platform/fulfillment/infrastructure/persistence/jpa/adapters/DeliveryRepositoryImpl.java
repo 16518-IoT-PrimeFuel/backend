@@ -54,6 +54,13 @@ public class DeliveryRepositoryImpl implements DeliveryRepository {
     }
 
     @Override
+    public List<Delivery> findByDriverId(Long driverId) {
+        return deliveryPersistenceRepository.findByDriverId(driverId).stream()
+                .map(DeliveryPersistenceAssembler::toDomainFromPersistence)
+                .toList();
+    }
+
+    @Override
     public Delivery save(Delivery delivery) {
         var entity = DeliveryPersistenceAssembler.toPersistenceFromDomain(delivery);
         return DeliveryPersistenceAssembler.toDomainFromPersistence(

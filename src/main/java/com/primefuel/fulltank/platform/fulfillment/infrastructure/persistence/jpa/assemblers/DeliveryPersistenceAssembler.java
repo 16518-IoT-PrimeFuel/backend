@@ -28,6 +28,7 @@ public final class DeliveryPersistenceAssembler {
         domain.setDeliveringAt(entity.getDeliveringAt());
         domain.setRequestedVolume(entity.getRequestedVolume());
         domain.setDeliveredVolume(entity.getDeliveredVolume());
+        domain.setReceiverName(entity.getReceiverName());
         domain.setVersion(entity.getVersion());
         domain.setAssignmentCommandId(entity.getAssignmentCommandId());
         return domain;
@@ -57,6 +58,7 @@ public final class DeliveryPersistenceAssembler {
         entity.setDeliveringAt(domain.getDeliveringAt());
         entity.setRequestedVolume(domain.getRequestedVolume());
         entity.setDeliveredVolume(domain.getDeliveredVolume());
+        entity.setReceiverName(domain.getReceiverName());
         entity.setVersion(domain.getVersion());
         entity.setAssignmentCommandId(domain.getAssignmentCommandId());
         return entity;

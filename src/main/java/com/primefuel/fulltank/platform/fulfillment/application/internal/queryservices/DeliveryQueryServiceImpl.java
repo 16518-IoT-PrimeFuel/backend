@@ -3,6 +3,7 @@ package com.primefuel.fulltank.platform.fulfillment.application.internal.queryse
 import com.primefuel.fulltank.platform.fulfillment.application.queryservices.DeliveryQueryService;
 import com.primefuel.fulltank.platform.fulfillment.domain.model.aggregates.Delivery;
 import com.primefuel.fulltank.platform.fulfillment.domain.model.queries.GetAllDeliveriesQuery;
+import com.primefuel.fulltank.platform.fulfillment.domain.model.queries.GetDeliveriesByDriverQuery;
 import com.primefuel.fulltank.platform.fulfillment.domain.model.queries.GetDeliveriesByProviderQuery;
 import com.primefuel.fulltank.platform.fulfillment.domain.model.queries.GetDeliveryByIdQuery;
 import com.primefuel.fulltank.platform.fulfillment.domain.repositories.DeliveryRepository;
@@ -32,6 +33,11 @@ public class DeliveryQueryServiceImpl implements DeliveryQueryService {
                                         || query.date().toString().equals(d.getScheduledDate()))
                 .sorted(Comparator.comparing(Delivery::getId))
                 .toList();
+    }
+
+    @Override
+    public List<Delivery> handle(GetDeliveriesByDriverQuery query) {
+        return deliveryRepository.findByDriverId(query.driverId());
     }
 
     @Override

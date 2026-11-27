@@ -111,6 +111,7 @@ public class ProviderDeliveryResourceFromDomainAssembler {
                                 ? Double.valueOf(request.quantity())
                                 : order == null ? null : order.requestedQuantity(),
                 unit == null ? null : Unit.fromCode(unit).name(),
-                d.getDeliveredVolume());
+                d.getDeliveredVolume(),
+                d.getReceiverName());
     }
 }

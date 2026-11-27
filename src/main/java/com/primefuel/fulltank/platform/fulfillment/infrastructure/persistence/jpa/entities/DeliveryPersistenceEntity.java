@@ -68,6 +68,9 @@ public class DeliveryPersistenceEntity extends AuditableAbstractPersistenceEntit
 
     private Double deliveredVolume;
 
+    @Column(name = "receiver_name", length = 120)
+    private String receiverName;
+
     @Version
     @Column(nullable = false)
     private int version;

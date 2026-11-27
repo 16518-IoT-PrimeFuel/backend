@@ -19,7 +19,8 @@ public record ProviderDeliveryResource(
         String deliveryAddress,
         Double requestedVolume,
         String unit,
-        Double deliveredVolume) {
+        Double deliveredVolume,
+        String receiverName) {
     public record DriverResource(Long id, String firstName, String lastName) {}
 
     public record TankerResource(Long id, String licensePlate) {}

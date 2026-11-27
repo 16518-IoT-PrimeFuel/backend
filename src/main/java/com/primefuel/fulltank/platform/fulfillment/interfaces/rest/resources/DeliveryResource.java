@@ -19,6 +19,7 @@ public record DeliveryResource(
         DeliveryPhysicalState physicalState,
         Double requestedVolume,
         Double deliveredVolume,
+        String receiverName,
         Instant dispatchedAt,
         Instant startedAt,
         Instant arrivedAt,

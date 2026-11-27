@@ -13,6 +13,7 @@ public interface DeliveryRepository {
     /** The delivery created by an orchestrated assignment command (T15-A idempotency), if any. */
     Optional<Delivery> findByAssignmentCommandId(String assignmentCommandId);
     List<Delivery> findByProviderId(Long providerId);
+    List<Delivery> findByDriverId(Long driverId);
     List<Delivery> findAll();
     Delivery save(Delivery delivery);
 
