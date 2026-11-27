@@ -1,9 +1,8 @@
 # T01-A REST ledger
 
-Base verificada contra RequestMappingHandlerMapping y springdoc: 115 operaciones.
-Se agregan tres GET de distribuidor: 118 operaciones esperadas. Estos cambios y el snapshot
-se actualizaron desde el código; pendiente contrastar con springdoc y ejecutar tests en la revisión
-de Claude, porque el usuario indicó no compilar mientras IntelliJ ejecuta el repo.
+Verificado contra RequestMappingHandlerMapping y springdoc: 127 operaciones (lo comprueba
+`ApiLedgerSelfCheckTest`). Resincronizado con el código: se quitó la fila obsoleta
+`POST /api/deliveries/{deliveryId}/assign` (ya no existe) y se añadieron las rutas que faltaban.
 Las rutas de distribuidor se detallan en [provider-contracts.md](provider-contracts.md).
 
 | # | Método | Ruta |
@@ -78,52 +77,60 @@ Las rutas de distribuidor se detallan en [provider-contracts.md](provider-contra
 | 68 | POST | `/api/customers/{customerId}/sites` |
 | 69 | POST | `/api/deliveries` |
 | 70 | POST | `/api/deliveries/{deliveryId}/arrive` |
-| 71 | POST | `/api/deliveries/{deliveryId}/assign` |
-| 72 | POST | `/api/deliveries/{deliveryId}/cancel` |
-| 73 | POST | `/api/deliveries/{deliveryId}/complete` |
-| 74 | POST | `/api/deliveries/{deliveryId}/fail` |
-| 75 | POST | `/api/deliveries/{deliveryId}/geofence-policies` |
-| 76 | POST | `/api/deliveries/{deliveryId}/start` |
-| 77 | POST | `/api/deliveries/{deliveryId}/transport-evidence` |
-| 78 | POST | `/api/deliveries/{deliveryId}/valve-observations` |
-| 79 | POST | `/api/drivers` |
-| 80 | POST | `/api/drivers/{driverId}/activate` |
-| 81 | POST | `/api/drivers/{driverId}/deactivate` |
-| 82 | POST | `/api/equipment` |
-| 83 | POST | `/api/equipment/{equipmentId}/update` |
-| 84 | POST | `/api/fuel-orders` |
-| 85 | POST | `/api/fuel-orders/{orderId}/cancel` |
-| 86 | POST | `/api/fuel-orders/{orderId}/confirm` |
-| 87 | POST | `/api/fuel-products` |
-| 88 | POST | `/api/fuel-products/provider/{providerId}/empty-catalog-alert` |
-| 89 | POST | `/api/fuel-products/{fuelProductId}/update-stock` |
-| 90 | POST | `/api/invitations/{token}/accept` |
-| 91 | POST | `/api/me/notifications/{notificationId}/read` |
-| 92 | POST | `/api/onboarding` |
-| 93 | POST | `/api/organizations/{organizationId}/invitations` |
-| 94 | POST | `/api/payments` |
-| 95 | POST | `/api/payments/{paymentId}/complete` |
-| 96 | POST | `/api/payments/{paymentId}/refund` |
-| 97 | POST | `/api/provider-companies` |
-| 98 | POST | `/api/provider/buyer-companies` |
-| 99 | POST | `/api/provider/tanks` |
-| 100 | POST | `/api/replenishment-requests` |
-| 101 | POST | `/api/replenishment-requests/{requestId}/accept` |
-| 102 | POST | `/api/replenishment-requests/{requestId}/cancel` |
-| 103 | POST | `/api/replenishment-requests/{requestId}/reject` |
-| 104 | POST | `/api/tankers` |
-| 105 | POST | `/api/tankers/{tankerId}/activate` |
-| 106 | POST | `/api/tankers/{tankerId}/deactivate` |
-| 107 | POST | `/api/tanks` |
-| 108 | POST | `/api/telemetry/readings` |
-| 109 | PUT | `/api/buyer-companies/{companyId}` |
-| 110 | PUT | `/api/drivers/{driverId}` |
-| 111 | PUT | `/api/fuel-products/{fuelProductId}` |
-| 112 | PUT | `/api/provider-companies/{providerId}` |
-| 113 | PUT | `/api/provider/tanks/{tankId}` |
-| 114 | PUT | `/api/tankers/{tankerId}` |
-| 115 | PUT | `/api/tanks/{tankId}/refill-policy` |
-| 116 | GET | `/api/provider/tanks/{tankId}` |
-| 117 | GET | `/api/payments/provider/{providerId}` |
-| 118 | GET | `/api/provider/buyer-companies/lookup` |
-| 119 | GET | `/api/health-check` |
+| 71 | POST | `/api/deliveries/{deliveryId}/cancel` |
+| 72 | POST | `/api/deliveries/{deliveryId}/complete` |
+| 73 | POST | `/api/deliveries/{deliveryId}/fail` |
+| 74 | POST | `/api/deliveries/{deliveryId}/geofence-policies` |
+| 75 | POST | `/api/deliveries/{deliveryId}/start` |
+| 76 | POST | `/api/deliveries/{deliveryId}/transport-evidence` |
+| 77 | POST | `/api/deliveries/{deliveryId}/valve-observations` |
+| 78 | POST | `/api/drivers` |
+| 79 | POST | `/api/drivers/{driverId}/activate` |
+| 80 | POST | `/api/drivers/{driverId}/deactivate` |
+| 81 | POST | `/api/equipment` |
+| 82 | POST | `/api/equipment/{equipmentId}/update` |
+| 83 | POST | `/api/fuel-orders` |
+| 84 | POST | `/api/fuel-orders/{orderId}/cancel` |
+| 85 | POST | `/api/fuel-orders/{orderId}/confirm` |
+| 86 | POST | `/api/fuel-products` |
+| 87 | POST | `/api/fuel-products/provider/{providerId}/empty-catalog-alert` |
+| 88 | POST | `/api/fuel-products/{fuelProductId}/update-stock` |
+| 89 | POST | `/api/invitations/{token}/accept` |
+| 90 | POST | `/api/me/notifications/{notificationId}/read` |
+| 91 | POST | `/api/onboarding` |
+| 92 | POST | `/api/organizations/{organizationId}/invitations` |
+| 93 | POST | `/api/payments` |
+| 94 | POST | `/api/payments/{paymentId}/complete` |
+| 95 | POST | `/api/payments/{paymentId}/refund` |
+| 96 | POST | `/api/provider-companies` |
+| 97 | POST | `/api/provider/buyer-companies` |
+| 98 | POST | `/api/provider/tanks` |
+| 99 | POST | `/api/replenishment-requests` |
+| 100 | POST | `/api/replenishment-requests/{requestId}/accept` |
+| 101 | POST | `/api/replenishment-requests/{requestId}/cancel` |
+| 102 | POST | `/api/replenishment-requests/{requestId}/reject` |
+| 103 | POST | `/api/tankers` |
+| 104 | POST | `/api/tankers/{tankerId}/activate` |
+| 105 | POST | `/api/tankers/{tankerId}/deactivate` |
+| 106 | POST | `/api/tanks` |
+| 107 | POST | `/api/telemetry/readings` |
+| 108 | PUT | `/api/buyer-companies/{companyId}` |
+| 109 | PUT | `/api/drivers/{driverId}` |
+| 110 | PUT | `/api/fuel-products/{fuelProductId}` |
+| 111 | PUT | `/api/provider-companies/{providerId}` |
+| 112 | PUT | `/api/provider/tanks/{tankId}` |
+| 113 | PUT | `/api/tankers/{tankerId}` |
+| 114 | PUT | `/api/tanks/{tankId}/refill-policy` |
+| 115 | GET | `/api/provider/tanks/{tankId}` |
+| 116 | GET | `/api/payments/provider/{providerId}` |
+| 117 | GET | `/api/provider/buyer-companies/lookup` |
+| 118 | GET | `/api/health-check` |
+| 119 | GET | `/api/organizations/{organizationId}/members` |
+| 120 | GET | `/api/tanks/{tankId}/readings` |
+| 121 | POST | `/api/admin/users/{userId}/demote` |
+| 122 | POST | `/api/authentication/sign-out` |
+| 123 | POST | `/api/fuel-orders/{orderId}/receive` |
+| 124 | POST | `/api/payments/{paymentId}/fail` |
+| 125 | POST | `/api/provider/tanks/{tankId}/device-credential` |
+| 126 | POST | `/api/provider/tanks/{tankId}/device-credential/revoke` |
+| 127 | POST | `/api/provider/tanks/{tankId}/device-credential/rotate` |
