@@ -1,5 +1,6 @@
 package com.primefuel.fulltank.platform.fleet.api;
 
+import com.primefuel.fulltank.platform.fleet.domain.model.commands.GrantDriverAccessCommand;
 import com.primefuel.fulltank.platform.fleet.domain.model.commands.RegisterDriverCommand;
 import com.primefuel.fulltank.platform.fleet.domain.model.commands.RegisterTankerCommand;
 import com.primefuel.fulltank.platform.fleet.domain.model.commands.UpdateDriverCommand;
@@ -21,6 +22,13 @@ public interface FleetRegistry {
     Result<FleetCatalog.DriverSnapshot, ApplicationError> deactivateDriver(Long driverId);
 
     Result<FleetCatalog.DriverSnapshot, ApplicationError> activateDriver(Long driverId);
+
+    /**
+     * Gives a driver of {@code command.providerId()} an operator account and links it. One transaction: the
+     * account is only created once the driver is known to be owned and still without access. Failures: not
+     * found (missing or foreign driver), conflict (driver already has access, username taken) and validation.
+     */
+    Result<FleetCatalog.DriverSnapshot, ApplicationError> grantDriverAccess(GrantDriverAccessCommand command);
 
     Result<FleetCatalog.TankerSnapshot, ApplicationError> registerTanker(RegisterTankerCommand command);
 

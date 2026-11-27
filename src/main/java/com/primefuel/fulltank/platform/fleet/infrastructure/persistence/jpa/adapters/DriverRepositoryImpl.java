@@ -24,6 +24,11 @@ public class DriverRepositoryImpl implements DriverRepository {
     }
 
     @Override
+    public Optional<Driver> findByIdForUpdate(Long id) {
+        return persistenceRepository.lockById(id).map(DriverPersistenceAssembler::toDomain);
+    }
+
+    @Override
     public List<Driver> findByProviderId(Long providerId) {
         return persistenceRepository.findByProviderId(providerId).stream()
                 .map(DriverPersistenceAssembler::toDomain).toList();
@@ -32,6 +37,11 @@ public class DriverRepositoryImpl implements DriverRepository {
     @Override
     public Optional<Driver> findByLicenseNumber(String licenseNumber) {
         return persistenceRepository.findByLicenseNumber(licenseNumber).map(DriverPersistenceAssembler::toDomain);
+    }
+
+    @Override
+    public Optional<Driver> findByUserId(Long userId) {
+        return persistenceRepository.findByUserId(userId).map(DriverPersistenceAssembler::toDomain);
     }
 
     @Override

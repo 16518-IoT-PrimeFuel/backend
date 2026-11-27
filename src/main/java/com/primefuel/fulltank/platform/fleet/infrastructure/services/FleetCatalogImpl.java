@@ -38,6 +38,14 @@ public class FleetCatalogImpl implements FleetCatalog {
     }
 
     @Override
+    public Optional<DriverSnapshot> findDriverByUserId(Long userId) {
+        if (userId == null) {
+            return Optional.empty();
+        }
+        return driverRepository.findByUserId(userId).map(FleetCatalogImpl::toSnapshot);
+    }
+
+    @Override
     public List<DriverSnapshot> listDrivers(Long providerId) {
         if (providerId == null) {
             return List.of();

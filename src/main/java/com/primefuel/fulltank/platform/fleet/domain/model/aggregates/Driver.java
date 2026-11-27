@@ -49,6 +49,17 @@ public class Driver extends AbstractDomainAggregateRoot<Driver> {
                 command.phoneNumber(), command.email(), command.status());
     }
 
+    /** Links the driver to its operator account (ROLE_OPERATOR user). A driver has at most one account. */
+    public void linkUser(Long userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("A user is required");
+        }
+        if (this.userId != null) {
+            throw new IllegalStateException("The driver already has an access account");
+        }
+        this.userId = userId;
+    }
+
     public void deactivate() {
         this.active = false;
         this.deactivatedAt = Instant.now();

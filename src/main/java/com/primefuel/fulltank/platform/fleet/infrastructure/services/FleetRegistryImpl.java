@@ -6,12 +6,14 @@ import com.primefuel.fulltank.platform.fleet.api.events.ResourceDisabledEvent;
 import com.primefuel.fulltank.platform.fleet.api.events.ResourceEnabledEvent;
 import com.primefuel.fulltank.platform.fleet.domain.model.aggregates.Driver;
 import com.primefuel.fulltank.platform.fleet.domain.model.aggregates.Tanker;
+import com.primefuel.fulltank.platform.fleet.domain.model.commands.GrantDriverAccessCommand;
 import com.primefuel.fulltank.platform.fleet.domain.model.commands.RegisterDriverCommand;
 import com.primefuel.fulltank.platform.fleet.domain.model.commands.RegisterTankerCommand;
 import com.primefuel.fulltank.platform.fleet.domain.model.commands.UpdateDriverCommand;
 import com.primefuel.fulltank.platform.fleet.domain.model.commands.UpdateTankerCommand;
 import com.primefuel.fulltank.platform.fleet.domain.repositories.DriverRepository;
 import com.primefuel.fulltank.platform.fleet.domain.repositories.TankerRepository;
+import com.primefuel.fulltank.platform.iam.api.OperatorAccountRegistration;
 import com.primefuel.fulltank.platform.shared.application.result.ApplicationError;
 import com.primefuel.fulltank.platform.shared.application.result.Result;
 import org.springframework.context.ApplicationEventPublisher;
@@ -30,13 +32,16 @@ public class FleetRegistryImpl implements FleetRegistry {
     private final DriverRepository driverRepository;
     private final TankerRepository tankerRepository;
     private final ApplicationEventPublisher events;
+    private final OperatorAccountRegistration operatorAccounts;
 
     public FleetRegistryImpl(DriverRepository driverRepository,
                              TankerRepository tankerRepository,
-                             ApplicationEventPublisher events) {
+                             ApplicationEventPublisher events,
+                             OperatorAccountRegistration operatorAccounts) {
         this.driverRepository = driverRepository;
         this.tankerRepository = tankerRepository;
         this.events = events;
+        this.operatorAccounts = operatorAccounts;
     }
 
     @Override
@@ -99,6 +104,29 @@ public class FleetRegistryImpl implements FleetRegistry {
         var saved = driverRepository.save(driver);
         events.publishEvent(new ResourceEnabledEvent("DRIVER", saved.getId(), saved.getProviderId(), Instant.now()));
         return Result.success(FleetCatalogImpl.toSnapshot(saved));
+    }
+
+    @Override
+    @Transactional
+    public Result<FleetCatalog.DriverSnapshot, ApplicationError> grantDriverAccess(GrantDriverAccessCommand command) {
+        // Row lock: two simultaneous grants for one driver serialize, so the loser answers 409 instead of
+        // creating a second account that the link would then orphan.
+        var existing = driverRepository.findByIdForUpdate(command.driverId())
+                .filter(driver -> driver.getProviderId().equals(command.providerId()));
+        if (existing.isEmpty()) {
+            return Result.failure(ApplicationError.notFound("Driver", String.valueOf(command.driverId())));
+        }
+        var driver = existing.get();
+        if (driver.getUserId() != null) {
+            return Result.failure(ApplicationError.conflict("Driver", "The driver already has an access account"));
+        }
+        // Every check that can fail precedes the first write, so a failure leaves no orphan account behind.
+        var account = operatorAccounts.register(command.providerId(), command.username(), command.password());
+        if (account instanceof Result.Failure<OperatorAccountRegistration.OperatorAccount, ApplicationError> failure) {
+            return Result.failure(failure.error());
+        }
+        driver.linkUser(account.getOrElse(null).userId());
+        return Result.success(FleetCatalogImpl.toSnapshot(driverRepository.save(driver)));
     }
 
     @Override

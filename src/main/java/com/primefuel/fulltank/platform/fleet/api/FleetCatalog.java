@@ -16,6 +16,9 @@ public interface FleetCatalog {
 
     List<DriverSnapshot> listDrivers(Long providerId);
 
+    /** The driver linked to an operator account ({@code Driver.userId}), if any. */
+    Optional<DriverSnapshot> findDriverByUserId(Long userId);
+
     Optional<TankerSnapshot> findTanker(Long tankerId);
 
     List<TankerSnapshot> listTankers(Long providerId);

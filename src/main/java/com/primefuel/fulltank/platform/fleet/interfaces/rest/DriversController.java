@@ -4,8 +4,10 @@ import org.springframework.web.server.ResponseStatusException;
 import com.primefuel.fulltank.platform.fleet.api.EligibilityQuery;
 import com.primefuel.fulltank.platform.fleet.api.FleetCatalog;
 import com.primefuel.fulltank.platform.fleet.api.FleetRegistry;
+import com.primefuel.fulltank.platform.fleet.domain.model.commands.GrantDriverAccessCommand;
 import com.primefuel.fulltank.platform.fleet.domain.model.commands.RegisterDriverCommand;
 import com.primefuel.fulltank.platform.fleet.domain.model.commands.UpdateDriverCommand;
+import com.primefuel.fulltank.platform.fleet.interfaces.rest.resources.DriverAccessInputResource;
 import com.primefuel.fulltank.platform.fleet.interfaces.rest.resources.DriverInputResource;
 import com.primefuel.fulltank.platform.fleet.interfaces.rest.resources.DriverResource;
 import com.primefuel.fulltank.platform.fleet.interfaces.rest.resources.EligibilityResource;
@@ -187,6 +189,35 @@ public class DriversController {
         }
         return ResponseEntityAssembler.toResponseEntityFromResult(
                 fleetRegistry.activateDriver(driverId), DriversController::toResource, HttpStatus.OK);
+    }
+
+    /**
+     * Crea el acceso de operario de un conductor.
+     *
+     * <p>Solo el distribuidor propietario del conductor puede hacerlo. Crea un usuario con ROLE_OPERATOR y el
+     * providerId del distribuidor, sin membresía en la organización (no recibe las notificaciones del
+     * distribuidor), y lo enlaza en el conductor. El conductor ya enlazado o un usuario existente responden 409.</p>
+     */
+    @Operation(summary = "Crear acceso de operario para un conductor",
+            description = "Crea la cuenta (username y contraseña de al menos 8 caracteres) con la que el conductor ingresa a la app móvil con ROLE_OPERATOR y la enlaza al conductor del tenant autenticado.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Acceso creado; el conductor devuelve su userId."),
+            @ApiResponse(responseCode = "400", description = "El username está vacío, o la contraseña tiene menos de 8 caracteres o más de 72 bytes en UTF-8."),
+            @ApiResponse(responseCode = "403", description = "El usuario autenticado no tiene identidad de distribuidor."),
+            @ApiResponse(responseCode = "404", description = "El conductor no existe o pertenece a otro tenant distribuidor."),
+            @ApiResponse(responseCode = "409", description = "El conductor ya tiene acceso o el username ya existe.")
+    })
+    @PostMapping("/{driverId}/access")
+    public ResponseEntity<?> grantAccess(@PathVariable Long driverId,
+                                         @Valid @RequestBody DriverAccessInputResource resource) {
+        var providerId = tenantAccess.currentProviderId();
+        if (providerId.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        var result = fleetRegistry.grantDriverAccess(new GrantDriverAccessCommand(
+                providerId.get(), driverId, resource.username(), resource.password()));
+        return ResponseEntityAssembler.toResponseEntityFromResult(
+                result, DriversController::toResource, HttpStatus.CREATED);
     }
 
     /**
