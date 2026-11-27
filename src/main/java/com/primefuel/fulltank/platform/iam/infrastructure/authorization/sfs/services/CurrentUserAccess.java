@@ -48,6 +48,18 @@ public class CurrentUserAccess {
         return java.util.Optional.ofNullable(principal.getProviderId());
     }
 
+    public boolean isOperator() {
+        return hasAuthority("ROLE_OPERATOR");
+    }
+
+    public java.util.Optional<Long> currentOperatorUserId() {
+        var principal = principal();
+        if (principal == null || !hasAuthority("ROLE_OPERATOR")) {
+            return java.util.Optional.empty();
+        }
+        return java.util.Optional.ofNullable(principal.getUserId());
+    }
+
     private boolean hasAuthority(String authority) {
         var principal = principal();
         return principal != null && principal.getAuthorities().stream()

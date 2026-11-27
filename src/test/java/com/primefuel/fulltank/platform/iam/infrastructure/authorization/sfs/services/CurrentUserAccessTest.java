@@ -38,6 +38,35 @@ class CurrentUserAccessTest {
         assertFalse(access.ownsCompany(31L));
     }
 
+    @Test
+    void operatorIsIdentifiedByRoleAndExposesOnlyItsUserId() {
+        authenticate(9L, null, 41L, "ROLE_OPERATOR");
+
+        assertTrue(access.isOperator());
+        assertEquals(java.util.Optional.of(9L), access.currentOperatorUserId());
+        // The operator carries its provider's id but is never a provider.
+        assertFalse(access.isProvider());
+        assertTrue(access.currentProviderId().isEmpty());
+        assertFalse(access.ownsProvider(41L));
+    }
+
+    @Test
+    void providerAndBuyerAreNotOperators() {
+        authenticate(8L, null, 41L, "ROLE_PROVIDER");
+        assertFalse(access.isOperator());
+        assertTrue(access.currentOperatorUserId().isEmpty());
+
+        authenticate(7L, 31L, null, "ROLE_BUYER");
+        assertFalse(access.isOperator());
+        assertTrue(access.currentOperatorUserId().isEmpty());
+    }
+
+    @Test
+    void noAuthenticationMeansNoOperator() {
+        assertFalse(access.isOperator());
+        assertTrue(access.currentOperatorUserId().isEmpty());
+    }
+
     private static void authenticate(Long userId, Long companyId, Long providerId, String role) {
         var principal = new UserDetailsImpl(userId, "test", "encoded", companyId, providerId,
                 List.of(new SimpleGrantedAuthority(role)));

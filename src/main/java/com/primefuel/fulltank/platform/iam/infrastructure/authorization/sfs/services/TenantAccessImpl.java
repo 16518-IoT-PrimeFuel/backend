@@ -43,4 +43,14 @@ public class TenantAccessImpl implements TenantAccess {
     public Optional<Long> currentProviderId() {
         return currentUserAccess.currentProviderId();
     }
+
+    @Override
+    public boolean isOperator() {
+        return currentUserAccess.isOperator();
+    }
+
+    @Override
+    public Optional<Long> currentOperatorUserId() {
+        return currentUserAccess.currentOperatorUserId();
+    }
 }

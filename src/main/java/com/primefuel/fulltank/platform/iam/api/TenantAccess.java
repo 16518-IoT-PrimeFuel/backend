@@ -15,4 +15,10 @@ public interface TenantAccess {
     boolean isBuyerRole();
 
     Optional<Long> currentProviderId();
+
+    /** Whether the caller holds ROLE_OPERATOR (the driver-operator of the mobile app). */
+    boolean isOperator();
+
+    /** The caller's user id when it holds ROLE_OPERATOR; empty for every other role or no authentication. */
+    Optional<Long> currentOperatorUserId();
 }

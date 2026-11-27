@@ -89,7 +89,7 @@ public class UserCommandServiceImpl implements UserCommandService {
         var validAccount = switch (roleName) {
             case ROLE_BUYER -> command.buyerCompany() != null && command.providerCompany() == null;
             case ROLE_PROVIDER -> command.providerCompany() != null && command.buyerCompany() == null;
-            case ROLE_ADMIN -> false;
+            case ROLE_ADMIN, ROLE_OPERATOR -> false; // operators are created by their provider, never by sign-up
         };
         if (!validAccount) {
             return Result.failure(ApplicationError.validationError(
