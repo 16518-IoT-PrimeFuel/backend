@@ -396,3 +396,31 @@ comportamiento. Hallazgos de mapeo de códigos (documentados, **no** corregidos 
 `ProviderRatings{create,update}` devuelve 400 para referencias inexistentes (convención esperaría 404);
 transiciones de estado inválidas de aceptación v2 y de `payments complete`/`payments refund` caen en
 500 en vez de 409; varios gates de ownership devuelven 403 en lugar de 404 (y al revés) según el controller.
+
+## App móvil del conductor-operario (rol, entregas y notificaciones)
+
+Conductor y operario son la misma persona: un `Driver` con una cuenta `User` con `ROLE_OPERATOR`, enlazada por
+`Driver.userId`. Sin membresía en la organización, para no recibir el fan-out del distribuidor.
+
+- [x] **Operario T1 — Rol y acceso.** `ROLE_OPERATOR` (V47, ENUM de 4 valores + INSERT idempotente; el seed de
+      `RoleCommandServiceImpl` ya itera `Roles.values()`), `isOperator()`/`currentOperatorUserId()` en
+      `CurrentUserAccess`/`TenantAccess`, y `POST /api/drivers/{driverId}/access` (201/400/403/404/409) vía
+      `iam.api.OperatorAccountRegistration` + `FleetRegistry.grantDriverAccess`. `sign-up` rechaza el rol.
+      → `docs/api-ledger/provider-driver-access.md`
+- [x] **Operario T2 — Entregas del operario.** `GET /api/operator/deliveries[/{id}]` (formato de
+      `ProviderDeliveryResource`, orden por `windowStart`); `start/arrive/complete/fail` aceptan también al
+      operario dueño (otro caso: 404); `cancel` solo del distribuidor. `receiverName` (V48,
+      `deliveries.receiver_name VARCHAR(120) NULL`): obligatorio para el operario, opcional para el distribuidor.
+      → `docs/api-ledger/operator-deliveries.md`
+- [x] **Operario T3 — Notificaciones al conductor.** `DELIVERY_ASSIGNED` y `DELIVERY_CANCELLED` solo para el
+      usuario del conductor asignado, idempotentes por transición (`DriverDeliveryNotificationListener`).
+- [x] **Ledger T01-A resincronizado a 130 operaciones.** `ApiLedgerSelfCheckTest` ya fallaba en `main`
+      (119 filas vs 127 rutas): se quitó `POST /api/deliveries/{deliveryId}/assign` (ya no existe) y se añadieron
+      las rutas que faltaban más las 3 nuevas.
+- [ ] **Pendiente (fuera de alcance)** — Gestión de la cuenta del conductor: cambiar su contraseña, revocarla
+      y reasignarla a otro usuario. Hoy el conductor no puede cambiar la contraseña que le entregó el distribuidor.
+
+Build **371/371 verde** (`mvnw test`, JDK 26; 4 omitidos = pruebas MySQL por variable de entorno).
+V47/V48 validadas además con `FlywaySchemaValidationMySqlTest` sobre MySQL 8.0 (`MYSQL_SCHEMA_IT=1`): 48
+migraciones aplican y `ddl-auto=validate` pasa.
+

@@ -34,7 +34,8 @@ Todas las rutas requieren JWT con ROLE_PROVIDER e identidad de proveedor. El pro
     "deliveryAddress": "Planta Lima",
     "requestedVolume": 800.0,
     "unit": "LITRE",
-    "deliveredVolume": null
+    "deliveredVolume": null,
+    "receiverName": null
   }
 ]
 ```
@@ -45,7 +46,7 @@ Todas las rutas requieren JWT con ROLE_PROVIDER e identidad de proveedor. El pro
 
 ## Semántica
 
-date es una fecha ISO y filtra scheduledDate exactamente. Sin date devuelve todas las entregas propias, por id ascendente. driver/tanker solo se enriquecen si pertenecen al proveedor. La ventana sale de la reserva persistida por assignmentCommandId, aunque ya esté liberada. Cliente/sitio salen de la orden/solicitud correlacionada. requestedVolume usa evidencia de entrega, luego solicitud, luego orden; unit usa solicitud o producto. Datos heredados ausentes devuelven null; no se inventan volúmenes ni ventanas.
+date es una fecha ISO y filtra scheduledDate exactamente. Sin date devuelve todas las entregas propias, por id ascendente. driver/tanker solo se enriquecen si pertenecen al proveedor. La ventana sale de la reserva persistida por assignmentCommandId, aunque ya esté liberada. Cliente/sitio salen de la orden/solicitud correlacionada. requestedVolume usa evidencia de entrega, luego solicitud, luego orden; unit usa solicitud o producto. receiverName es quien recibió el combustible (máximo 120 caracteres); es null hasta que se completa la entrega y es opcional cuando completa el distribuidor (obligatorio para el operario, ver [operator-deliveries.md](operator-deliveries.md)). Datos heredados ausentes devuelven null; no se inventan volúmenes ni ventanas.
 
 ## Trazabilidad y límites
 

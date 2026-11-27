@@ -1,7 +1,7 @@
 # T01-A REST ledger
 
-Verificado contra RequestMappingHandlerMapping y springdoc: 127 operaciones (lo comprueba
-`ApiLedgerSelfCheckTest`). Resincronizado con el código: se quitó la fila obsoleta
+Verificado contra RequestMappingHandlerMapping y springdoc: 130 operaciones (lo comprueba
+`ApiLedgerSelfCheckTest`). Resincronizado al agregar los endpoints del operario: se quitó la fila obsoleta
 `POST /api/deliveries/{deliveryId}/assign` (ya no existe) y se añadieron las rutas que faltaban.
 Las rutas de distribuidor se detallan en [provider-contracts.md](provider-contracts.md).
 
@@ -125,12 +125,15 @@ Las rutas de distribuidor se detallan en [provider-contracts.md](provider-contra
 | 116 | GET | `/api/payments/provider/{providerId}` |
 | 117 | GET | `/api/provider/buyer-companies/lookup` |
 | 118 | GET | `/api/health-check` |
-| 119 | GET | `/api/organizations/{organizationId}/members` |
-| 120 | GET | `/api/tanks/{tankId}/readings` |
-| 121 | POST | `/api/admin/users/{userId}/demote` |
-| 122 | POST | `/api/authentication/sign-out` |
-| 123 | POST | `/api/fuel-orders/{orderId}/receive` |
-| 124 | POST | `/api/payments/{paymentId}/fail` |
-| 125 | POST | `/api/provider/tanks/{tankId}/device-credential` |
-| 126 | POST | `/api/provider/tanks/{tankId}/device-credential/revoke` |
-| 127 | POST | `/api/provider/tanks/{tankId}/device-credential/rotate` |
+| 119 | GET | `/api/operator/deliveries` |
+| 120 | GET | `/api/operator/deliveries/{deliveryId}` |
+| 121 | GET | `/api/organizations/{organizationId}/members` |
+| 122 | GET | `/api/tanks/{tankId}/readings` |
+| 123 | POST | `/api/admin/users/{userId}/demote` |
+| 124 | POST | `/api/authentication/sign-out` |
+| 125 | POST | `/api/drivers/{driverId}/access` |
+| 126 | POST | `/api/fuel-orders/{orderId}/receive` |
+| 127 | POST | `/api/payments/{paymentId}/fail` |
+| 128 | POST | `/api/provider/tanks/{tankId}/device-credential` |
+| 129 | POST | `/api/provider/tanks/{tankId}/device-credential/revoke` |
+| 130 | POST | `/api/provider/tanks/{tankId}/device-credential/rotate` |

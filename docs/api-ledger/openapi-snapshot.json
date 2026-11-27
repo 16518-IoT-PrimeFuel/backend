@@ -104,6 +104,9 @@
           "deliveredVolume" : {
             "format" : "double",
             "type" : "number"
+          },
+          "receiverName" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -630,6 +633,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "receiverName" : {
+            "type" : "string"
+          },
           "requestedVolume" : {
             "format" : "double",
             "type" : "number"
@@ -729,6 +735,22 @@
         },
         "type" : "object"
       },
+      "DriverAccessInputResource" : {
+        "properties" : {
+          "password" : {
+            "maxLength" : 2147483647,
+            "minLength" : 8,
+            "type" : "string"
+          },
+          "username" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password", "username" ],
+        "type" : "object"
+      },
       "DriverInputResource" : {
         "properties" : {
           "email" : {
@@ -771,12 +793,6 @@
       },
       "DriverResource" : {
         "properties" : {
-          "active" : {
-            "type" : "boolean"
-          },
-          "email" : {
-            "type" : "string"
-          },
           "firstName" : {
             "type" : "string"
           },
@@ -786,23 +802,6 @@
           },
           "lastName" : {
             "type" : "string"
-          },
-          "licenseNumber" : {
-            "type" : "string"
-          },
-          "phoneNumber" : {
-            "type" : "string"
-          },
-          "providerId" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
-          "status" : {
-            "type" : "string"
-          },
-          "userId" : {
-            "format" : "int64",
-            "type" : "integer"
           }
         },
         "type" : "object"
@@ -1070,7 +1069,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "NEW_REQUEST", "REQUEST_PENDING", "ORDER_ACCEPTED", "ORDER_REJECTED", "ORDER_DISPATCHED", "ORDER_DELIVERED", "ORDER_CONFIRMED", "ORDER_CANCELLED", "DELIVERY_DISPATCHED", "DELIVERY_COMPLETED", "DELIVERY_FAILED", "PAYMENT_RECEIVED", "PAYMENT_COMPLETED", "PAYMENT_REFUNDED", "GENERAL" ],
+            "enum" : [ "NEW_REQUEST", "REQUEST_PENDING", "ORDER_ACCEPTED", "ORDER_REJECTED", "ORDER_DISPATCHED", "ORDER_DELIVERED", "ORDER_CONFIRMED", "ORDER_CANCELLED", "DELIVERY_DISPATCHED", "DELIVERY_COMPLETED", "DELIVERY_FAILED", "DELIVERY_ASSIGNED", "DELIVERY_CANCELLED", "PAYMENT_RECEIVED", "PAYMENT_COMPLETED", "PAYMENT_REFUNDED", "GENERAL" ],
             "type" : "string"
           },
           "userId" : {
@@ -1420,6 +1419,9 @@
             "type" : "integer"
           },
           "physicalState" : {
+            "type" : "string"
+          },
+          "receiverName" : {
             "type" : "string"
           },
           "requestedVolume" : {
@@ -2374,7 +2376,7 @@
     "/api/admin/api-metrics" : {
       "get" : {
         "description" : "Devuelve por patrón la cantidad de solicitudes, el último acceso y el número de usuarios distintos. Solo para administradores.",
-        "operationId" : "list_8",
+        "operationId" : "list_9",
         "parameters" : [ {
           "in" : "query",
           "name" : "version",
@@ -3473,7 +3475,7 @@
     "/api/deliveries/recommendation" : {
       "get" : {
         "description" : "Solo orden propia respaldada por solicitud aceptada sin asignar. Reutiliza elegibilidad y descarta reservas activas superpuestas. Cisterna de menor capacidad suficiente en litros; empates por id; conductor de menor id. windowStart/windowEnd ISO UTC opcionales juntos; sin ellos se usa todo el día programado UTC. No reserva ni asigna. El modelo no permite optimizar ruta ni compatibilidad específica de cisterna/producto.",
-        "operationId" : "get_9",
+        "operationId" : "get_10",
         "parameters" : [ {
           "in" : "query",
           "name" : "orderId",
@@ -3559,7 +3561,7 @@
     "/api/deliveries/{deliveryId}" : {
       "get" : {
         "description" : "Devuelve una entrega propia con su estado heredado y su estado físico vigente.",
-        "operationId" : "get_7",
+        "operationId" : "get_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "deliveryId",
@@ -3597,7 +3599,7 @@
     },
     "/api/deliveries/{deliveryId}/arrive" : {
       "post" : {
-        "description" : "Avanza a llegada una entrega en ruta del distribuidor autenticado.",
+        "description" : "Avanza a llegada una entrega en ruta. La puede registrar el distribuidor propietario o el operario (ROLE_OPERATOR) al que está asignada.",
         "operationId" : "arrive",
         "parameters" : [ {
           "in" : "path",
@@ -3627,7 +3629,7 @@
                 }
               }
             },
-            "description" : "La entrega no existe o pertenece a otro distribuidor."
+            "description" : "La entrega no existe, pertenece a otro distribuidor o no está asignada al operario autenticado."
           },
           "409" : {
             "content" : {
@@ -3646,7 +3648,7 @@
     },
     "/api/deliveries/{deliveryId}/cancel" : {
       "post" : {
-        "description" : "Registra la cancelación terminal de una entrega propia y guarda el motivo indicado.",
+        "description" : "Registra la cancelación terminal de una entrega propia y guarda el motivo indicado. Es exclusivo del distribuidor.",
         "operationId" : "cancel_1",
         "parameters" : [ {
           "in" : "path",
@@ -3686,7 +3688,7 @@
                 }
               }
             },
-            "description" : "La entrega no existe o pertenece a otro distribuidor."
+            "description" : "La entrega no existe, pertenece a otro distribuidor o quien llama es un operario."
           },
           "409" : {
             "content" : {
@@ -3705,7 +3707,7 @@
     },
     "/api/deliveries/{deliveryId}/complete" : {
       "post" : {
-        "description" : "Cierra una entrega propia y registra el volumen entregado. La orden debe aportar el volumen solicitado para cerrar el historial.",
+        "description" : "Cierra una entrega y registra el volumen entregado y el nombre de quien recibió. La orden debe aportar el volumen solicitado para cerrar el historial. receiverName es obligatorio si completa un operario (ROLE_OPERATOR) y opcional para el distribuidor.",
         "operationId" : "complete",
         "parameters" : [ {
           "in" : "path",
@@ -3745,7 +3747,7 @@
                 }
               }
             },
-            "description" : "El volumen entregado no es válido como evidencia."
+            "description" : "El volumen entregado no es válido como evidencia, o receiverName supera 120 caracteres o falta cuando completa un operario."
           },
           "404" : {
             "content" : {
@@ -3755,7 +3757,7 @@
                 }
               }
             },
-            "description" : "La entrega no existe o pertenece a otro distribuidor."
+            "description" : "La entrega no existe, pertenece a otro distribuidor o no está asignada al operario autenticado."
           },
           "409" : {
             "content" : {
@@ -3784,7 +3786,7 @@
     },
     "/api/deliveries/{deliveryId}/fail" : {
       "post" : {
-        "description" : "Registra un fallo terminal para la entrega propia y guarda el motivo indicado.",
+        "description" : "Registra un fallo terminal para la entrega y guarda el motivo indicado. Lo puede hacer el distribuidor propietario o el operario (ROLE_OPERATOR) al que está asignada.",
         "operationId" : "fail",
         "parameters" : [ {
           "in" : "path",
@@ -3824,7 +3826,7 @@
                 }
               }
             },
-            "description" : "La entrega no existe o pertenece a otro distribuidor."
+            "description" : "La entrega no existe, pertenece a otro distribuidor o no está asignada al operario autenticado."
           },
           "409" : {
             "content" : {
@@ -3922,7 +3924,7 @@
     },
     "/api/deliveries/{deliveryId}/start" : {
       "post" : {
-        "description" : "Avanza a iniciada una entrega propia que actualmente está asignada.",
+        "description" : "Avanza a iniciada una entrega que actualmente está asignada. La puede iniciar el distribuidor propietario o el operario (ROLE_OPERATOR) al que está asignada.",
         "operationId" : "start",
         "parameters" : [ {
           "in" : "path",
@@ -3952,7 +3954,7 @@
                 }
               }
             },
-            "description" : "La entrega no existe o pertenece a otro distribuidor."
+            "description" : "La entrega no existe, pertenece a otro distribuidor o no está asignada al operario autenticado."
           },
           "409" : {
             "content" : {
@@ -3972,7 +3974,7 @@
     "/api/deliveries/{deliveryId}/timeline" : {
       "get" : {
         "description" : "Combina cambios de estado, decisiones de seguridad, eventos de válvula y registros de carga retenidos; las muestras GPS eliminadas no se incluyen.",
-        "operationId" : "get_8",
+        "operationId" : "get_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "deliveryId",
@@ -4622,6 +4624,85 @@
           }
         },
         "summary" : "Actualizar conductor",
+        "tags" : [ "Conductores de flota" ]
+      }
+    },
+    "/api/drivers/{driverId}/access" : {
+      "post" : {
+        "description" : "Crea la cuenta (username y contraseña de al menos 8 caracteres) con la que el conductor ingresa a la app móvil con ROLE_OPERATOR y la enlaza al conductor del tenant autenticado.",
+        "operationId" : "grantAccess",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "driverId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DriverAccessInputResource"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Acceso creado; el conductor devuelve su userId."
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "El username está vacío, o la contraseña tiene menos de 8 caracteres o más de 72 bytes en UTF-8."
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "El usuario autenticado no tiene identidad de distribuidor."
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "El conductor no existe o pertenece a otro tenant distribuidor."
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "El conductor ya tiene acceso o el username ya existe."
+          }
+        },
+        "summary" : "Crear acceso de operario para un conductor",
         "tags" : [ "Conductores de flota" ]
       }
     },
@@ -5792,7 +5873,7 @@
     "/api/me/notifications" : {
       "get" : {
         "description" : "Devuelve las notificaciones de la bandeja del usuario autenticado.",
-        "operationId" : "list_7",
+        "operationId" : "list_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -6004,6 +6085,91 @@
         },
         "summary" : "Registrar organización",
         "tags" : [ "Registro de organizaciones" ]
+      }
+    },
+    "/api/operator/deliveries" : {
+      "get" : {
+        "description" : "Devuelve las entregas asignadas al conductor del operario autenticado, con el formato de la lista del distribuidor más receiverName, ordenadas por windowStart. Un operario sin conductor enlazado recibe una lista vacía.",
+        "operationId" : "list_7",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProviderDeliveryResource"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Entregas propias o lista vacía."
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProviderDeliveryResource"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "El usuario no tiene el rol ROLE_OPERATOR."
+          }
+        },
+        "summary" : "Listar mis entregas",
+        "tags" : [ "Entregas del operario" ]
+      }
+    },
+    "/api/operator/deliveries/{deliveryId}" : {
+      "get" : {
+        "description" : "Devuelve la entrega indicada si está asignada al conductor del operario autenticado.",
+        "operationId" : "get_7",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deliveryId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProviderDeliveryResource"
+                }
+              }
+            },
+            "description" : "Entrega devuelta."
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProviderDeliveryResource"
+                }
+              }
+            },
+            "description" : "El usuario no tiene el rol ROLE_OPERATOR."
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProviderDeliveryResource"
+                }
+              }
+            },
+            "description" : "La entrega no existe o no está asignada al operario autenticado."
+          }
+        },
+        "summary" : "Consultar una de mis entregas",
+        "tags" : [ "Entregas del operario" ]
       }
     },
     "/api/organizations/{organizationId}/invitations" : {
@@ -8909,6 +9075,9 @@
   }, {
     "description" : "Configuración por tanque y consulta de episodios de abastecimiento",
     "name" : "Políticas de reposición"
+  }, {
+    "description" : "Entregas asignadas al conductor operario autenticado",
+    "name" : "Entregas del operario"
   }, {
     "description" : "Invitación y administración de membresías de organización",
     "name" : "Invitaciones"

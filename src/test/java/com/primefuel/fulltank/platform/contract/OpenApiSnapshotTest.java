@@ -69,9 +69,9 @@ class OpenApiSnapshotTest {
             operationCount += paths.get(pathName).size();
         }
         assertEquals(
-                127,
+                130,
                 operationCount,
-                "springdoc's /api-docs no longer describes 127 operations under /api/**. "
+                "springdoc's /api-docs no longer describes 130 operations under /api/**. "
                         + "Update docs/api-ledger/T01-A-rest-ledger.md if this is intentional.");
 
         String deterministicJson =

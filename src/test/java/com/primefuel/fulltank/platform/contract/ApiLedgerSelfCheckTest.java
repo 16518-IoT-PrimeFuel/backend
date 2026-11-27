@@ -40,7 +40,7 @@ import java.util.regex.Pattern;
         })
 class ApiLedgerSelfCheckTest {
 
-    private static final int EXPECTED_OPERATION_COUNT = 127;
+    private static final int EXPECTED_OPERATION_COUNT = 130;
     private static final Pattern LEDGER_ROW =
             Pattern.compile(
                     "^\\|\\s*\\d+\\s*\\|\\s*(GET|POST|PUT|PATCH|DELETE)\\s*\\|\\s*(`[^`]+`)\\s*\\|");
@@ -55,14 +55,14 @@ class ApiLedgerSelfCheckTest {
         assertEquals(
                 EXPECTED_OPERATION_COUNT,
                 runtimeOperations.size(),
-                "Runtime /api/** mapping count drifted from the T01-A baseline of 123. Update"
+                "Runtime /api/** mapping count drifted from the T01-A baseline of 130. Update"
                     + " docs/api-ledger/T01-A-rest-ledger.md if this is an intentional change.");
 
         Set<String> ledgerOperations = collectLedgerOperations();
         assertEquals(
                 EXPECTED_OPERATION_COUNT,
                 ledgerOperations.size(),
-                "docs/api-ledger/T01-A-rest-ledger.md must list exactly 123 operations.");
+                "docs/api-ledger/T01-A-rest-ledger.md must list exactly 130 operations.");
 
         assertEquals(
                 runtimeOperations,
